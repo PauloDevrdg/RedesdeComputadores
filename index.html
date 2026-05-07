@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paulo Rodrigues de Oliveira - Redes</title>
+    
+    <!-- Importando o Tailwind CSS direto da internet -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Importando o React direto da internet -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Importando o Babel para fazer o código React funcionar no navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-950">
+    <!-- Onde o nosso App vai aparecer -->
+    <div id="root"></div>
+
+    <!-- Nosso código React -->
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- BASE DE DADOS (Microlearning focado em Concursos - 12 Módulos) ---
+        const courseData = [
+          {
+            id: 1, title: "Introdução a Redes", icon: "📖", color: "bg-blue-500",
+            questions: [
+              { question: "Qual é o objetivo principal da criação de uma rede de computadores?", options: ["Aumentar a velocidade de processamento da CPU.", "Compartilhamento de recursos e informações entre dispositivos.", "Eliminar a necessidade de sistemas operacionais.", "Substituir o uso de discos rígidos locais."], correctAnswer: 1, explanation: "Redes existem fundamentalmente para compartilhar recursos (impressoras, internet) e dados (arquivos, sistemas) entre usuários." },
+              { question: "Na terminologia de redes, o que é um 'Host' (Hospedeiro)?", options: ["Apenas os servidores de grande porte.", "Qualquer dispositivo final conectado à rede capaz de enviar/receber dados.", "O cabo físico que conecta os computadores.", "Um software de antivírus de rede."], correctAnswer: 1, explanation: "Qualquer dispositivo final (computador, smartphone, impressora IP, servidor) conectado a uma rede é considerado um Host." },
+              { question: "Um conjunto de regras que governa a comunicação entre dispositivos em uma rede é chamado de:", options: ["Topologia", "Protocolo", "Hardware", "Meio de transmissão"], correctAnswer: 1, explanation: "Protocolos são as 'linguagens' ou regras que permitem que dispositivos diferentes se entendam na rede (ex: TCP, IP, HTTP)." },
+              { question: "O que significa o conceito de 'Tolerância a Falhas' em uma rede?", options: ["A capacidade da rede de continue funcionando mesmo se um de seus componentes falhar.", "A habilidade de impedir invasões de hackers.", "A garantia de que a rede nunca sofrerá quedas.", "A velocidade máxima de transferência de dados."], correctAnswer: 0, explanation: "Redes tolerantes a falhas possuem redundância (caminhos alternativos) para manter o serviço ativo quando algo quebra." },
+              { question: "Qual o nome dado ao nó (equipamento) que serve de ponto de ligação entre duas redes distintas, muitas vezes traduzindo protocolos?", options: ["Switch", "Hub", "Gateway", "Placa de Rede"], correctAnswer: 2, explanation: "O Gateway (porta de entrada/saída) é o dispositivo que conecta redes diferentes, sendo comumente o Roteador da sua casa." }
+            ]
+          },
+          {
+            id: 2, title: "Tipos de Redes", icon: "🌍", color: "bg-indigo-500",
+            questions: [
+              { question: "Qual das siglas abaixo representa uma rede metropolitana, que abrange o espaço de uma cidade ou região metropolitana?", options: ["LAN", "PAN", "MAN", "WAN"], correctAnswer: 2, explanation: "MAN (Metropolitan Area Network) cobre cidades. Ex: rede de provedor de internet local interligando bairros." },
+              { question: "A Internet é o maior exemplo clássico de qual tipo de rede quanto à abrangência geográfica?", options: ["LAN", "MAN", "WAN", "SAN"], correctAnswer: 2, explanation: "WAN (Wide Area Network) são redes de longa distância, interligando países e continentes, como a Internet." },
+              { question: "O pareamento do seu smartphone com um fone de ouvido via Bluetooth forma qual tipo de rede?", options: ["LAN", "PAN", "WAN", "BAN"], correctAnswer: 1, explanation: "PAN (Personal Area Network) é uma rede de alcance muito curto (alguns metros), centrada no usuário individual." },
+              { question: "Qual tipo de rede é dedicada exclusivamente ao armazenamento de dados em blocos, conectando servidores a matrizes de discos?", options: ["VLAN", "VPN", "WLAN", "SAN"], correctAnswer: 3, explanation: "SAN (Storage Area Network) é uma rede de alta velocidade focada apenas no acesso a dados de armazenamento." },
+              { question: "Qual a diferença primária entre uma LAN e uma WLAN?", options: ["A LAN é maior geograficamente.", "A WLAN utiliza meios não guiados (sem fio) para conexão.", "A LAN não suporta protocolo IP.", "A WLAN é restrita a ambientes externos."], correctAnswer: 1, explanation: "WLAN (Wireless LAN) é simplesmente uma rede local (LAN) que utiliza tecnologia sem fio (Wi-Fi) em vez de cabos." }
+            ]
+          },
+          {
+            id: 3, title: "Tipos de Conexão", icon: "🔗", color: "bg-sky-500",
+            questions: [
+              { question: "Em um enlace de comunicação que liga APENAS dois dispositivos diretamente (ex: um computador a um roteador por um cabo cruzado), temos uma conexão do tipo:", options: ["Multiponto", "Ponto a Ponto", "Broadcast", "Malha"], correctAnswer: 1, explanation: "Conexão Ponto a Ponto (Point-to-Point) liga exclusivamente dois dispositivos de ponta a ponta, dedicando toda a capacidade do meio a eles." },
+              { question: "Uma conexão onde o canal de comunicação é compartilhado por três ou mais dispositivos na rede é chamada de:", options: ["Ponto a Ponto", "Simplex", "Multiponto", "Unicast"], correctAnswer: 2, explanation: "Conexões Multiponto (ou Broadcast) permitem que vários nós compartilhem o mesmo meio físico (ex: redes antigas com cabo coaxial/barramento)." },
+              { question: "Quando uma mensagem é enviada de uma origem para um ÚNICO destino específico na rede, a comunicação é do tipo:", options: ["Broadcast", "Multicast", "Unicast", "Anycast"], correctAnswer: 2, explanation: "Unicast é a comunicação de 'um para um'. Apenas o destinatário correto processa a mensagem." },
+              { question: "Se um pacote de dados é enviado para TODOS os hosts de uma mesma rede simultaneamente (como o protocolo ARP faz), isso é um:", options: ["Unicast", "Multicast", "Broadcast", "Ponto a Ponto"], correctAnswer: 2, explanation: "Broadcast é a comunicação de 'um para todos'. Muito comum em LANs para descobrir endereços." },
+              { question: "A transmissão de um vídeo ao vivo na internet, onde um servidor envia o fluxo para um GRUPO ESPECÍFICO de assinantes (mas não todos da rede), usa o conceito de:", options: ["Unicast", "Broadcast", "Multicast", "Multiponto"], correctAnswer: 2, explanation: "Multicast é a comunicação 'um para muitos' (um grupo selecionado), poupando banda da rede." }
+            ]
+          },
+          {
+            id: 4, title: "Topologias Físicas", icon: "🕸️", color: "bg-purple-500",
+            questions: [
+              { question: "Na topologia em Barramento (Bus), o que acontece se o cabo principal (backbone) se romper no meio?", options: ["Apenas o computador próximo ao rompimento para.", "A rede se divide em duas, mas continua funcionando.", "Toda a rede cai e para de funcionar.", "O nó central assume o controle."], correctAnswer: 2, explanation: "O rompimento do cabo principal ou a falta dos terminadores nas pontas derruba toda a rede em Barramento." },
+              { question: "Qual topologia conecta os computadores em um círculo fechado, onde o sinal passa de máquina em máquina (geralmente usando um Token)?", options: ["Estrela", "Anel", "Malha", "Árvore"], correctAnswer: 1, explanation: "Na topologia em Anel (Ring), cada nó tem dois vizinhos, formando um circuito fechado unidirecional ou bidirecional." },
+              { question: "A topologia mais utilizada atualmente em redes locais (LAN), que depende de um Switch ou Hub central, é a:", options: ["Malha", "Anel", "Barramento", "Estrela"], correctAnswer: 3, explanation: "A topologia em Estrela (Star) é o padrão hoje. Se um cabo de um PC quebrar, apenas ele cai. Se o Switch falhar, a rede toda cai." },
+              { question: "A Internet, devido à sua altíssima redundância e múltiplos caminhos para o mesmo destino, é estruturada como uma topologia em:", options: ["Estrela Estendida", "Anel Duplo", "Barramento", "Malha (Parcial/Total)"], correctAnswer: 3, explanation: "Topologia em Malha (Mesh) garante que existam várias rotas alternativas entre origens e destinos." },
+              { question: "A união de topologias em estrela interligadas a um barramento central forma qual topologia complexa?", options: ["Malha", "Árvore (Híbrida)", "Anel Lógico", "Ponto a Ponto"], correctAnswer: 1, explanation: "A topologia em Árvore (Tree) possui um nó raiz (hierarquia) e ramificações que lembram estrelas." }
+            ]
+          },
+          {
+            id: 5, title: "Classificação das Redes", icon: "📊", color: "bg-pink-500",
+            questions: [
+              { question: "No modelo Cliente-Servidor, qual o papel do Servidor?", options: ["Consumir recursos da rede.", "Solicitar páginas web.", "Prover serviços centralizados (arquivos, banco de dados, web) aos clientes.", "Conectar diretamente todos os monitores."], correctAnswer: 2, explanation: "Servidores são máquinas robustas dedicadas a fornecer e gerenciar recursos para os 'Clientes'." },
+              { question: "Redes onde todos os computadores possuem status igual e atuam tanto como clientes quanto como servidores são classificadas como:", options: ["Cliente-Servidor", "Redes Ponto a Ponto (Peer-to-Peer / P2P)", "Intranet", "Mainframe"], correctAnswer: 1, explanation: "Em redes P2P (como o BitTorrent ou pequenas redes de escritório), não há servidor central dedicado; as tarefas são divididas." },
+              { question: "Uma rede corporativa que utiliza tecnologia web (TCP/IP) mas tem acesso restrito APENAS aos funcionários da empresa é uma:", options: ["Internet", "Extranet", "Intranet", "VLAN"], correctAnswer: 2, explanation: "A Intranet é uma rede privada dentro de uma organização, acessível apenas por membros internos." },
+              { question: "Se uma empresa abre uma parte de sua Intranet para o acesso seguro de parceiros de negócios e fornecedores externos (via VPN), ela criou uma:", options: ["Internet", "Extranet", "DMZ", "PAN"], correctAnswer: 1, explanation: "Extranet é a extensão da Intranet corporativa para usuários externos autorizados." },
+              { question: "Sobre a Internet, é correto afirmar que:", options: ["É uma rede LAN global.", "É uma rede pública baseada nos protocolos TCP/IP.", "É de propriedade exclusiva do governo dos EUA.", "Não suporta comunicação P2P."], correctAnswer: 1, explanation: "A Internet é a rede mundial pública, não possui dono central e baseia-se na pilha TCP/IP." }
+            ]
+          },
+          {
+            id: 6, title: "Transmissão de Sinais", icon: "📻", color: "bg-rose-500",
+            questions: [
+              { question: "A transmissão de TV aberta (antena) onde os dados viajam num único sentido (da torre para sua TV) é classificada como:", options: ["Simplex", "Half-Duplex", "Full-Duplex", "Multiplex"], correctAnswer: 0, explanation: "Simplex é a comunicação unidirecional (só vai, não volta)." },
+              { question: "Walkie-talkies permitem comunicação nos dois sentidos, mas NÃO ao mesmo tempo (é preciso dizer 'Câmbio'). Essa transmissão é:", options: ["Simplex", "Full-Duplex", "Half-Duplex", "Baseband"], correctAnswer: 2, explanation: "Half-Duplex permite comunicação bidirecional, mas de forma alternada (um de cada vez)." },
+              { question: "Uma ligação de celular ou rede cabeada moderna permite que ambos falem e ouçam ao mesmo tempo. Isso é chamado de:", options: ["Half-Duplex", "Full-Duplex", "Simplex", "Síncrono"], correctAnswer: 1, explanation: "Full-Duplex permite transmissão e recepção bidirecional e SIMULTÂNEA." },
+              { question: "A transmissão de Banda Base (Baseband) é caracterizada por:", options: ["Enviar múltiplos sinais analógicos ao mesmo tempo.", "Usar toda a capacidade do canal para transmitir um único sinal digital de cada vez.", "Ser usada exclusivamente em fibras ópticas.", "Transmitir dados via satélite."], correctAnswer: 1, explanation: "Em banda base, o sinal digital usa toda a largura de banda do cabo (ex: redes Ethernet LAN típicas)." },
+              { question: "Quando os dados são transmitidos bloco a bloco, com sincronização de relógio (clock) precisa entre emissor e receptor, temos uma transmissão:", options: ["Assíncrona", "Analógica", "Síncrona", "Simplex"], correctAnswer: 2, explanation: "Transmissão síncrona não usa bits de start/stop por caractere, enviando grandes blocos de dados sincronizados pelo tempo." }
+            ]
+          },
+          {
+            id: 7, title: "Meios de Transmissão", icon: "📡", color: "bg-amber-500",
+            questions: [
+              { question: "Qual dos meios de transmissão guiados abaixo utiliza luz (fótons) para enviar dados e é imune a interferência eletromagnética (EMI)?", options: ["Cabo Coaxial", "Cabo UTP", "Fibra Óptica", "Ondas de Rádio"], correctAnswer: 2, explanation: "A fibra óptica transmite luz por meio de um núcleo de vidro ou plástico, sendo blindada contra ruídos elétricos." },
+              { question: "Qual tipo de fibra óptica é usada para distâncias mais curtas, possui um núcleo mais grosso e permite que a luz viaje em vários ângulos (modos)?", options: ["Monomodo", "Multimodo", "Coaxial Grosso", "Step-Index"], correctAnswer: 1, explanation: "A fibra Multimodo é mais barata e usada em LANs, enquanto a Monomodo (núcleo fino, laser) é para longas distâncias (WANs)." },
+              { question: "O meio de transmissão físico que consiste em um condutor de cobre central envolto por um isolante e uma malha de blindagem (muito usado em TVs a cabo) é o:", options: ["Cabo UTP", "Fibra Óptica", "Cabo Coaxial", "Cabo STP"], correctAnswer: 2, explanation: "O cabo coaxial foi muito usado em redes antigas e hoje é comum na última milha de provedores de internet via cabo." },
+              { question: "O Wi-Fi, Bluetooth e sinais de celular são considerados meios de transmissão:", options: ["Guiados", "Dúplex", "Multiplexados", "Não Guiados"], correctAnswer: 3, explanation: "Meios não guiados (wireless) irradiam sinais eletromagnéticos pelo ar ou vácuo, sem confinamento físico." },
+              { question: "A atenuação de sinal (perda de força com a distância) afeta:", options: ["Apenas meios guiados metálicos (cobre).", "Apenas meios não guiados (wireless).", "Todos os meios de transmissão (cobre, fibra e ar).", "Apenas transmissões analógicas."], correctAnswer: 2, explanation: "A atenuação é uma lei da física que afeta qualquer sinal, guiado ou não, exigindo o uso de repetidores." }
+            ]
+          },
+          {
+            id: 8, title: "Cabos UTP", icon: "🔌", color: "bg-orange-500",
+            questions: [
+              { question: "O que significa a sigla UTP (Unshielded Twisted Pair)?", options: ["Cabo de par trançado totalmente blindado.", "Cabo de par trançado sem blindagem.", "Cabo de cobre universal.", "Cabo unificado de topologia paralela."], correctAnswer: 1, explanation: "UTP é o cabo de rede mais comum do mundo. Não possui blindagem extra, o que o torna mais barato e flexível." },
+              { question: "Por que os fios dentro de um cabo UTP são trançados entre si?", options: ["Para deixar o cabo mais resistente a puxões.", "Para reduzir a interferência eletromagnética (Crosstalk/Linha cruzada).", "Para facilitar a crimpagem no conector.", "Por razões estéticas de fabricação."], correctAnswer: 1, explanation: "O trançamento cancela os campos eletromagnéticos gerados pelos próprios fios, diminuindo a interferência (crosstalk)." },
+              { question: "Qual é o nome padrão do conector plástico transparente utilizado nas pontas dos cabos UTP em redes locais?", options: ["RJ-11", "BNC", "RJ-45", "Conector ST"], correctAnswer: 2, explanation: "O RJ-45 (Registered Jack 45) de 8 pinos é o conector universal para cabos de rede par trançado." },
+              { question: "Em redes Gigabit Ethernet (1000 Mbps), qual categoria MÍNIMA de cabo UTP é recomendada?", options: ["Categoria 3 (Cat3)", "Categoria 5 (Cat5)", "Categoria 5e (Cat5e) ou superior", "Cabo Coaxial Thinnet"], correctAnswer: 2, explanation: "O Cat5e foi projetado com mais tranças que o Cat5 especificamente para suportar velocidades de 1 Gbps." },
+              { question: "Se um ambiente industrial possui muita interferência elétrica de motores, qual cabo de par trançado deve substituir o UTP?", options: ["STP ou FTP (Par trançado blindado)", "Cat5", "Cat3", "Cabo flat"], correctAnswer: 0, explanation: "Cabos STP (Shielded) possuem uma malha metálica que bloqueia a interferência elétrica externa." }
+            ]
+          },
+          {
+            id: 9, title: "Cabeamento Estruturado", icon: "🏢", color: "bg-yellow-600",
+            questions: [
+              { question: "Qual a distância máxima teórica permitida para um cabo UTP no enlace permanente (cabeamento horizontal) segundo a norma TIA/EIA-568?", options: ["50 metros", "90 metros (+10m de patch cords)", "150 metros", "500 metros"], correctAnswer: 1, explanation: "A norma define 90m para o cabo fixo nas paredes/tetos e permite até 10m para os cabos flexíveis nas pontas, totalizando 100m." },
+              { question: "Como é chamado o cabeamento principal que interliga as salas de telecomunicações de diferentes andares de um prédio?", options: ["Cabeamento Horizontal", "Área de Trabalho", "Backbone (Cabeamento Vertical)", "Ponto de Consolidação"], correctAnswer: 2, explanation: "O Backbone (espinha dorsal) forma os links de alta velocidade conectando os equipamentos de distribuição." },
+              { question: "O painel de conexão utilizado nos Racks (armários) para organizar e finalizar os cabos horizontais antes de conectá-los ao Switch é o:", options: ["Roteador L3", "Patch Panel", "Keystone", "Transceiver"], correctAnswer: 1, explanation: "O Patch Panel centraliza e organiza os cabos nas salas técnicas, facilitando manobras e evitando mexer no switch diretamente." },
+              { question: "Existem dois padrões de montagem de cores para os conectores RJ-45 (TIA/EIA 568A e 568B). Se você crimpar um cabo com o padrão A em uma ponta e o padrão B na outra, ele será um cabo:", options: ["Direto (Straight-through)", "Defeituoso (Não funcionará)", "Console (Rollover)", "Crossover (Cruzado)"], correctAnswer: 3, explanation: "O cabo Crossover inverte os pares de transmissão e recepção, sendo usado historicamente para ligar equipamentos iguais (PC com PC)." },
+              { question: "A área no cabeamento estruturado onde ficam as estações de trabalho dos usuários finais (PCs, telefones) é chamada de:", options: ["Sala de Equipamentos", "Armário de Telecom", "Área de Trabalho (Work Area)", "Entrance Facility"], correctAnswer: 2, explanation: "A Área de Trabalho vai da tomada (espelho) na parede até o equipamento final do usuário." }
+            ]
+          },
+          {
+            id: 10, title: "Equipamentos de Rede", icon: "🖲️", color: "bg-emerald-500",
+            questions: [
+              { question: "Qual equipamento puramente burro e de camada 1 (Física) retransmite os sinais recebidos para todas as suas portas (Broadcast), criando um único domínio de colisão?", options: ["Hub (Concentrador)", "Switch", "Roteador", "Bridge"], correctAnswer: 0, explanation: "Hubs não têm inteligência lógica; replicam energia elétrica cegamente, gerando congestionamento na rede." },
+              { question: "O Switch é inteligente porque aprende e memoriza os endereços das placas de rede. Qual o nome dessa tabela?", options: ["Tabela ARP", "Tabela MAC (CAM Table)", "Tabela de Roteamento", "Tabela DNS"], correctAnswer: 1, explanation: "O Switch atua na Camada 2 (Enlace) mapeando os Endereços MAC em sua tabela CAM (Content-Addressable Memory)." },
+              { question: "Qual equipamento separa redes LÓGICAS diferentes (ex: Rede A e Rede B) e decide o melhor caminho usando IPs?", options: ["Switch L2", "Bridge", "Roteador", "Repetidor"], correctAnswer: 2, explanation: "Roteadores (Camada 3 - Rede) bloqueiam broadcasts e encaminham pacotes entre redes diferentes." },
+              { question: "Um equipamento de rede sem fio (Wireless) que converte sinais cabeados para radiofrequência, atuando como um Switch sem fio, é o:", options: ["Firewall", "Access Point (AP)", "Cabo Coaxial", "Modem"], correctAnswer: 1, explanation: "O AP permite que dispositivos sem fio (Wi-Fi) se conectem a uma rede com fio." },
+              { question: "Qual dispositivo de segurança avalia as regras de tráfego (portas e IPs) para permitir ou bloquear o acesso entre a rede interna e a Internet?", options: ["Switch", "Hub", "Gateway", "Firewall"], correctAnswer: 3, explanation: "O Firewall filtra o tráfego de entrada e saída baseado em regras de segurança." }
+            ]
+          },
+          {
+            id: 11, title: "Modelo ISO/OSI", icon: "📚", color: "bg-teal-500",
+            questions: [
+              { question: "Quantas camadas compõem o Modelo de Referência OSI criado pela ISO?", options: ["4 camadas", "5 camadas", "7 camadas", "9 camadas"], correctAnswer: 2, explanation: "O Modelo OSI possui exatas 7 camadas (Física, Enlace, Rede, Transporte, Sessão, Apresentação e Aplicação)." },
+              { question: "Como se chama a unidade de dados (PDU) nas Camadas 2 (Enlace), 3 (Rede) e 4 (Transporte/TCP), respectivamente?", options: ["Quadro, Pacote e Segmento", "Bits, Quadro e Pacote", "Dados, Segmento e IP", "Sinal, Pacote e Frame"], correctAnswer: 0, explanation: "A terminologia é rígida: Camada 2 usa Quadros (Frames), Camada 3 usa Pacotes, Camada 4 (TCP) usa Segmentos." },
+              { question: "Qual camada OSI (Camada 2) é responsável pela detecção de erros físicos e pelo endereçamento MAC?", options: ["Rede", "Enlace de Dados", "Física", "Transporte"], correctAnswer: 1, explanation: "A Camada de Enlace estrutura os bits em quadros e gerencia o acesso ao meio físico (ex: Ethernet/MAC)." },
+              { question: "Qual camada estabelece, gerencia e termina as conexões (diálogos) entre aplicações em computadores distintos?", options: ["Apresentação (Camada 6)", "Sessão (Camada 5)", "Rede (Camada 3)", "Física (Camada 1)"], correctAnswer: 1, explanation: "A camada de Sessão é a coordenadora da comunicação (quem fala, quando fala)." },
+              { question: "A tradução de formatos (EBCDIC para ASCII), compressão (ZIP) e criptografia de dados (SSL/TLS parcial) ocorrem primariamente na camada de:", options: ["Aplicação", "Transporte", "Apresentação", "Enlace"], correctAnswer: 2, explanation: "A Apresentação garante que o dado seja legível independentemente da arquitetura do computador receptor." }
+            ]
+          },
+          {
+            id: 12, title: "Arquitetura TCP/IP", icon: "🌐", color: "bg-cyan-500",
+            questions: [
+              { question: "Diferente do OSI, a pilha original TCP/IP do Departamento de Defesa (DoD) é dividida em quantas camadas?", options: ["3 camadas", "4 camadas", "6 camadas", "7 camadas"], correctAnswer: 1, explanation: "A arquitetura TCP/IP original possui 4 camadas (Acesso à Rede, Internet, Transporte e Aplicação)." },
+              { question: "No TCP/IP, as camadas de Sessão, Apresentação e Aplicação do Modelo OSI foram combinadas em uma única camada chamada:", options: ["Camada de Internet", "Camada de Acesso", "Camada de Aplicação", "Camada Inter-redes"], correctAnswer: 2, explanation: "O TCP/IP simplifica as 3 camadas superiores do OSI empacotando todas as funções na Camada de Aplicação." },
+              { question: "O Protocolo IP (Internet Protocol), responsável pelo endereçamento e roteamento, atua em qual camada do TCP/IP?", options: ["Acesso à Rede", "Internet", "Transporte", "Aplicação"], correctAnswer: 1, explanation: "A Camada de Internet (equivalente à de Rede do OSI) é o domínio do protocolo IP, ICMP e ARP." },
+              { question: "Qual protocolo da camada de Transporte garante que todos os dados cheguem, na ordem certa, enviando confirmações (ACKs)?", options: ["UDP", "IP", "TCP", "HTTP"], correctAnswer: 2, explanation: "O TCP (Transmission Control Protocol) é orientado a conexão e 100% confiável. O UDP é rápido, mas não confiável." },
+              { question: "Os protocolos HTTP (web), SMTP (e-mail), FTP (arquivos) e DNS (nomes) operam em qual camada do TCP/IP?", options: ["Aplicação", "Transporte", "Internet", "Acesso à Rede"], correctAnswer: 0, explanation: "Todos os protocolos de serviços de rede diretos para o usuário pertencem à Camada de Aplicação." }
+            ]
+          }
+        ];
+
+        function App() {
+          const [view, setView] = useState('home'); 
+          const [stats, setStats] = useState({ xp: 0, lives: 3, streak: 1 });
+          const [completedModules, setCompletedModules] = useState([]); 
+          
+          const [activeModule, setActiveModule] = useState(null);
+          const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+          const [selectedAnswer, setSelectedAnswer] = useState(null);
+          const [isAnswered, setIsAnswered] = useState(false);
+          const [lessonScore, setLessonScore] = useState(0);
+
+          const startLesson = (module) => {
+            if (stats.lives <= 0) {
+              alert("Você está sem vidas! Restaure suas vidas para continuar.");
+              return;
+            }
+            setActiveModule(module);
+            setCurrentQuestionIndex(0);
+            setSelectedAnswer(null);
+            setIsAnswered(false);
+            setLessonScore(0);
+            setView('lesson');
+          };
+
+          const handleAnswerClick = (index) => {
+            if (isAnswered) return;
+            
+            setSelectedAnswer(index);
+            setIsAnswered(true);
+            
+            const correct = index === activeModule.questions[currentQuestionIndex].correctAnswer;
+            
+            if (correct) {
+              setLessonScore(prev => prev + 1);
+              setStats(prev => ({ ...prev, xp: prev.xp + 15 }));
+            } else {
+              setStats(prev => ({ ...prev, lives: Math.max(0, prev.lives - 1) }));
+            }
+          };
+
+          const handleNext = () => {
+            if (currentQuestionIndex < activeModule.questions.length - 1) {
+              setCurrentQuestionIndex(prev => prev + 1);
+              setSelectedAnswer(null);
+              setIsAnswered(false);
+            } else {
+              if (!completedModules.includes(activeModule.id)) {
+                setCompletedModules(prev => [...prev, activeModule.id]);
+              }
+              setView('result');
+            }
+          };
+
+          const finishLesson = () => {
+            setView('home');
+          };
+
+          const restoreLives = () => {
+            setStats(prev => ({ ...prev, lives: 3 }));
+          };
+
+          const HomeView = () => (
+            <div className="min-h-screen bg-slate-950 flex justify-center font-sans text-slate-100">
+              <div className="w-full max-w-md md:max-w-2xl lg:max-w-3xl bg-slate-900 min-h-screen shadow-2xl flex flex-col relative">
+                <header className="bg-slate-800 p-4 md:p-6 sticky top-0 z-30 shadow-md flex justify-between items-center border-b border-slate-700">
+                  <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                    Paulo Rodrigues de Oliveira
+                  </h1>
+                  <div className="flex gap-4 md:gap-6 font-semibold text-sm md:text-base">
+                    <div className="flex items-center gap-1 text-orange-400">
+                      ⚡ {stats.streak}
+                    </div>
+                    <div className="flex items-center gap-1 text-red-500">
+                      ❤️ {stats.lives}
+                    </div>
+                    <div className="flex items-center gap-1 text-yellow-400">
+                      🏆 {stats.xp}
+                    </div>
+                  </div>
+                </header>
+
+                <main className="flex-1 p-6 md:p-10 flex flex-col items-center justify-start gap-8 overflow-y-auto pb-24">
+                  <div className="text-center mb-2">
+                    <h2 className="text-2xl md:text-3xl font-bold mb-2">Redes de Computadores para concursos</h2>
+                    <p className="text-slate-400 text-sm md:text-base">Trilha completa (12 Módulos).</p>
+                    <div className="mt-2 text-sm md:text-base font-bold text-green-400">
+                      Progresso: {completedModules.length} de {courseData.length}
+                    </div>
+                  </div>
+
+                  {stats.lives === 0 && (
+                    <div className="bg-red-900/50 border border-red-500 text-red-200 p-4 rounded-xl text-center w-full max-w-sm md:max-w-md mb-4">
+                      <p className="mb-3 font-medium">Você ficou sem vidas!</p>
+                      <button 
+                        onClick={restoreLives}
+                        className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-full font-bold text-sm md:text-base flex items-center justify-center mx-auto gap-2 transition-colors"
+                      >
+                        🔄 Restaurar Vidas
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="relative w-full flex flex-col items-center gap-12 md:gap-20 mt-4">
+                    <div className="absolute top-8 bottom-8 w-2 md:w-3 bg-slate-800 rounded-full -z-10"></div>
+
+                    {courseData.map((module, index) => {
+                      const isCompleted = completedModules.includes(module.id);
+                      
+                      return (
+                        <div key={module.id} className="relative w-full flex justify-center">
+                          <div className={`relative flex items-center justify-center transition-all ${index % 2 === 0 ? '-ml-20 md:-ml-48' : 'ml-20 md:ml-48'}`}>
+                            <button
+                              onClick={() => startLesson(module)}
+                              disabled={stats.lives === 0}
+                              className={`
+                                ${module.color} w-24 h-24 md:w-28 md:h-28 rounded-full flex flex-col items-center justify-center 
+                                shadow-lg transform transition-transform hover:scale-105 active:scale-95
+                                border-4 border-slate-900 relative z-10
+                                ${stats.lives === 0 ? 'opacity-50 cursor-not-allowed grayscale' : ''}
+                                ${isCompleted ? 'ring-4 ring-green-500 ring-offset-4 ring-offset-slate-900' : ''}
+                              `}
+                            >
+                              <div className="text-white text-3xl md:text-4xl mb-1 md:scale-125 transition-transform">{module.icon}</div>
+                              
+                              {isCompleted && (
+                                <div className="absolute -top-1 -right-1 md:top-0 md:-right-2 bg-green-500 rounded-full p-1 border-2 border-slate-900 shadow-md">
+                                  <span className="text-white font-bold text-xs">✅</span>
+                                </div>
+                              )}
+                            </button>
+                            
+                            <div 
+                              className={`absolute top-1/2 -translate-y-1/2 bg-slate-800 px-3 py-2 md:px-5 md:py-3 rounded-xl text-sm md:text-base font-bold shadow-xl whitespace-nowrap z-20
+                                ${isCompleted ? 'text-green-400 border border-green-900' : 'text-slate-200'}
+                                ${index % 2 === 0 ? 'left-full ml-4 md:ml-6' : 'right-full mr-4 md:mr-6'}
+                              `}
+                            >
+                              {module.title}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </main>
+
+                <footer className="w-full text-center p-6 bg-slate-900 border-t border-slate-800 text-slate-500 text-sm mt-auto z-10">
+                  Desenvolvido por Paulo Rodrigues &copy; {new Date().getFullYear()}
+                </footer>
+              </div>
+            </div>
+          );
+
+          const LessonView = () => {
+            const question = activeModule.questions[currentQuestionIndex];
+            const progress = ((currentQuestionIndex) / activeModule.questions.length) * 100;
+
+            return (
+              <div className="min-h-screen bg-slate-950 flex justify-center font-sans text-slate-100">
+                <div className="w-full max-w-md md:max-w-2xl lg:max-w-3xl bg-slate-900 min-h-screen shadow-2xl flex flex-col relative">
+                  <div className="p-4 md:p-6 flex items-center gap-4 md:gap-6 bg-slate-800 border-b border-slate-700">
+                    <button onClick={() => setView('home')} className="text-slate-400 hover:text-white transition-colors text-2xl">
+                      ❌
+                    </button>
+                    <div className="flex-1 h-3 md:h-4 bg-slate-700 rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-green-500 transition-all duration-300 ease-out"
+                        style={{ width: `${progress}%` }}
+                      ></div>
+                    </div>
+                    <div className="flex items-center gap-1 text-red-500 font-bold text-lg">
+                      ❤️ {stats.lives}
+                    </div>
+                  </div>
+
+                  <main className="flex-1 p-6 md:p-12 flex flex-col justify-center">
+                    <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-slate-100 mb-8 md:mb-12 leading-relaxed">
+                      {question.question}
+                    </h2>
+
+                    <div className="flex flex-col gap-3 md:gap-5">
+                      {question.options.map((opt, index) => {
+                        let btnClass = "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700";
+                        
+                        if (isAnswered) {
+                          if (index === question.correctAnswer) {
+                            btnClass = "border-green-500 bg-green-900/30 text-green-400";
+                          } else if (index === selectedAnswer) {
+                            btnClass = "border-red-500 bg-red-900/30 text-red-400";
+                          } else {
+                            btnClass = "border-slate-800 bg-slate-800/50 text-slate-500 opacity-50";
+                          }
+                        }
+
+                        return (
+                          <button
+                            key={index}
+                            onClick={() => handleAnswerClick(index)}
+                            disabled={isAnswered}
+                            className={`p-4 md:p-6 rounded-xl border-2 text-left font-medium transition-all duration-200 ${btnClass} text-sm md:text-lg`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </main>
+
+                  {isAnswered && (
+                    <div className={`p-6 md:p-8 border-t ${selectedAnswer === question.correctAnswer ? 'bg-green-900/20 border-green-900' : 'bg-red-900/20 border-red-900'}`}>
+                      <div className="flex items-start gap-3 md:gap-5 mb-6">
+                        <div className="text-3xl">
+                          {selectedAnswer === question.correctAnswer ? '✅' : '❌'}
+                        </div>
+                        <div>
+                          <h3 className={`text-xl md:text-2xl font-bold mb-2 ${selectedAnswer === question.correctAnswer ? 'text-green-400' : 'text-red-400'}`}>
+                            {selectedAnswer === question.correctAnswer ? 'Mandou bem!' : 'Ops, não foi dessa vez.'}
+                          </h3>
+                          <p className="text-slate-300 text-sm md:text-base leading-relaxed">
+                            {question.explanation}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <button
+                        onClick={handleNext}
+                        className={`w-full py-4 rounded-xl font-bold text-lg md:text-xl flex items-center justify-center gap-2 transition-transform active:scale-95
+                          ${selectedAnswer === question.correctAnswer ? 'bg-green-500 hover:bg-green-600 text-white' : 'bg-red-500 hover:bg-red-600 text-white'}`}
+                      >
+                        {currentQuestionIndex < activeModule.questions.length - 1 ? 'Continuar ➡️' : 'Ver Resultado ➡️'} 
+                      </button>
+                    </div>
+                  )}
+
+                  <footer className="w-full text-center p-4 bg-slate-900 border-t border-slate-800 text-slate-500 text-xs md:text-sm mt-auto z-10">
+                    Desenvolvido por Paulo Rodrigues &copy; {new Date().getFullYear()}
+                  </footer>
+                </div>
+              </div>
+            );
+          };
+
+          const ResultView = () => (
+            <div className="min-h-screen bg-slate-950 flex justify-center font-sans text-slate-100">
+              <div className="w-full max-w-md md:max-w-2xl bg-slate-900 min-h-screen shadow-2xl flex flex-col items-center justify-center p-6 md:p-12 text-center relative">
+                <div className="bg-slate-800 p-8 md:p-12 rounded-3xl border border-slate-700 w-full max-w-md flex flex-col items-center shadow-xl">
+                  <div className="text-6xl mb-6 drop-shadow-lg">🏆</div>
+                  <h2 className="text-3xl md:text-4xl font-bold text-white mb-2">Módulo Concluído!</h2>
+                  <p className="text-slate-400 mb-8 md:text-lg">Você completou: {activeModule.title}</p>
+                  
+                  <div className="flex justify-around w-full mb-10 bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                    <div className="flex flex-col items-center">
+                      <span className="text-slate-400 text-sm md:text-base mb-1">Acertos</span>
+                      <span className="text-3xl font-bold text-white">{lessonScore}/{activeModule.questions.length}</span>
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span className="text-slate-400 text-sm md:text-base mb-1">XP Ganho</span>
+                      <span className="text-3xl font-bold text-yellow-400">+{lessonScore * 15}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={finishLesson}
+                    className="w-full bg-blue-500 hover:bg-blue-600 text-white py-4 rounded-xl font-bold text-lg md:text-xl transition-all active:scale-95 shadow-lg shadow-blue-500/30"
+                  >
+                    Voltar para a Trilha
+                  </button>
+                </div>
+                
+                <footer className="w-full text-center p-6 text-slate-600 text-sm absolute bottom-0">
+                  Desenvolvido por Paulo Rodrigues &copy; {new Date().getFullYear()}
+                </footer>
+              </div>
+            </div>
+          );
+
+          return (
+            <React.Fragment>
+              {view === 'home' && <HomeView />}
+              {view === 'lesson' && <LessonView />}
+              {view === 'result' && <ResultView />}
+            </React.Fragment>
+          );
+        }
+
+        // Renderizando o App na tela
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
